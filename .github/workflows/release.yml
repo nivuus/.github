@@ -288,7 +288,12 @@ jobs:
         if: steps.version.outputs.release == 'yes'
         uses: actions/attest-build-provenance@v4
         with:
-          subject-path: release-assets/*.tar.gz
+          # Every published asset, not only the archive: a native artifact
+          # (mqtt's .deb) is what a host installs, so it is the one an
+          # operator must be able to `gh attestation verify`. SHA256SUMS
+          # already lists exactly the assets, and only them (it is written
+          # outside the directory, never hashing itself).
+          subject-checksums: release-assets/SHA256SUMS
 
       - name: Generate the release notes
         if: steps.version.outputs.release == 'yes'

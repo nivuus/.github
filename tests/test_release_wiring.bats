@@ -143,6 +143,14 @@ functional_run_lines() {
     grep -q "attest-build-provenance" "$WF"
 }
 
+# subject-path: release-assets/*.tar.gz attested the source archive only, so a
+# .deb attached through artifact-glob shipped unattested (mqtt, 2026-11-30).
+@test "attests every asset listed in SHA256SUMS, native artifacts included" {
+    grep -qE '^[[:space:]]+subject-checksums:[[:space:]]+release-assets/SHA256SUMS[[:space:]]*$' "$WF"
+    run grep -qE '^[[:space:]]+subject-path:' "$WF"
+    [ "$status" -ne 0 ]
+}
+
 @test "asks for the permissions the release needs" {
     grep -q "contents: write" "$WF"
     grep -q "attestations: write" "$WF"
