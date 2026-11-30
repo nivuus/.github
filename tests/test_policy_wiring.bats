@@ -63,3 +63,10 @@ setup() {
     grep -q "socle-ref:" "$WF"
     grep -q 'ref: ${{ inputs.socle-ref }}' "$WF"
 }
+
+# Whole tree, automatic: every repository calls this workflow, so a repository
+# that ships PowerShell gets the parse without opting in.
+@test "parses every PowerShell file of the calling repository" {
+    grep -q "check-powershell-syntax.sh" "$WF"
+    ! grep -q "check-powershell-syntax.sh.*changed.txt" "$WF"
+}
