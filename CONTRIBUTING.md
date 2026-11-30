@@ -54,3 +54,12 @@ regarde le fichier entier, parce qu'une longueur ne se mesure pas ligne par
 ligne : toucher une seule ligne d'un vieux fichier trop long l'expose donc à
 la limite, avec `policy: allow-long-file` comme échappatoire si ce n'est pas
 le moment de le découper.
+
+Une exception : l'analyse syntaxique PowerShell. Chaque fichier `.ps1`,
+`.psm1` et `.psd1` suivi par git passe par le vrai analyseur de PowerShell
+(`[System.Management.Automation.Language.Parser]::ParseFile`), à chaque pull
+request et sur tout le dépôt, qu'il ait été touché ou non. Un script qui ne
+s'analyse pas ne peut pas s'exécuter du tout, et un fichier cassé sur `main`
+le resterait indéfiniment sous un contrôle limité au diff. L'analyseur est
+celui de PowerShell 7 : il ne prouve pas qu'un script tourne sous Windows
+PowerShell 5.1, qui refuse par exemple `??` ou l'opérateur ternaire.

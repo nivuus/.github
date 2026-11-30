@@ -48,6 +48,13 @@ jobs:
       - name: Enforce the 500-line limit
         run: .nivuus-socle/scripts/check-file-size.sh < changed.txt
 
+      # The whole tree, not changed.txt: a script that cannot parse is broken
+      # whoever touched it last, and a check scoped to the diff would let a file
+      # already broken on main stay broken. pwsh is preinstalled on the
+      # ubuntu-latest runner image; the script fails, never skips, without it.
+      - name: Parse every PowerShell file
+        run: .nivuus-socle/scripts/check-powershell-syntax.sh
+
       - name: Enforce English in code
         env:
           BASE: ${{ steps.base.outputs.ref }}
