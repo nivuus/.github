@@ -1,3 +1,18 @@
+# Template: copy into each repository's .github/dependabot.yml, keeping only
+# the ecosystems it has and adding one entry per directory that holds a
+# manifest.
+#
+# The shared release workflow (derive-version.sh) releases only on fix, perf,
+# refactor and feat subjects. A dependency that ends up in what the package
+# ships - a bundled panel, a container image, a binary, a venv - must
+# therefore be bumped as `fix`, or its update merges and never reaches a
+# release (media-manager #19, home-desk #33). `prefix-development` keeps
+# `chore` for the ecosystems that tell development dependencies apart (npm;
+# pip only for requirements files whose name contains "dev"). Cargo and
+# docker-compose have no such split: every bump there is a `fix`. Only
+# github-actions, which never ships, stays `ci`. A repository whose manifest
+# is test-only (a test harness's requirements) may keep `chore` there, with a
+# comment saying why.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -12,18 +27,23 @@ updates:
     schedule:
       interval: weekly
     commit-message:
-      prefix: "chore"
+      prefix: "fix"
+      prefix-development: "chore"
+      include: "scope"
 
   - package-ecosystem: cargo
     directory: "/"
     schedule:
       interval: weekly
     commit-message:
-      prefix: "chore"
+      prefix: "fix"
+      include: "scope"
 
   - package-ecosystem: npm
     directory: "/"
     schedule:
       interval: weekly
     commit-message:
-      prefix: "chore"
+      prefix: "fix"
+      prefix-development: "chore"
+      include: "scope"
